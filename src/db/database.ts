@@ -7,7 +7,7 @@ const VERSION_BD = 1;
  * Crea o actualiza las tablas. Se ejecuta UNA vez al abrir la app
  * (la llama <SQLiteProvider onInit={migrarBaseDeDatos}>).
  */
-export async function migrarBaseDeDatos(db: SQLiteDatabase): Promise<void> {
+export async function initDatabase(db: SQLiteDatabase): Promise<void> {
   const fila = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const versionActual = fila?.user_version ?? 0;
 
@@ -29,3 +29,5 @@ export async function migrarBaseDeDatos(db: SQLiteDatabase): Promise<void> {
 
   await db.execAsync(`PRAGMA user_version = ${VERSION_BD}`);
 }
+
+export const migrarBaseDeDatos = initDatabase;

@@ -16,7 +16,13 @@ type ReporteFila = Omit<Reporte, 'resuelto'> & {
   resuelto: number;
 };
 
-const CATEGORIAS_VALIDAS = ['Basura', 'Agua', 'Aire', 'Ruido', 'Otro'];
+export const CATEGORIAS = [
+  'Residuos sólidos',
+  'Contaminación de ríos',
+  'Áreas verdes',
+  'Ruido / Aire',
+] as const;
+const CATEGORIAS_VALIDAS: readonly string[] = CATEGORIAS;
 
 export function validarReporte(reporte: ReporteNuevo): string | null {
   if (reporte.titulo.trim().length < 4) {
@@ -36,6 +42,14 @@ export async function listarReportes(db: SQLiteDatabase): Promise<Reporte[]> {
     'SELECT id, titulo, categoria, barrio, resuelto, creado_en FROM reportes ORDER BY id DESC'
   );
   return filas.map((fila) => ({ ...fila, resuelto: fila.resuelto === 1 }));
+}
+
+export async function getReportePorId(db: SQLiteDatabase, id: number): Promise<Reporte | null> {
+  const fila = await db.getFirstAsync<ReporteFila>(
+    'SELECT id, titulo, categoria, barrio, resuelto, creado_en FROM reportes WHERE id = ?',
+    id
+  );
+  return fila ? { ...fila, resuelto: fila.resuelto === 1 } : null;
 }
 
 export async function crearReporte(
